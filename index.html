@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bonce Launch</title>
+<title>Bonce Bounce</title>
 <meta name="claude:search" content="A mouse-only cartoon arcade game: click to run, click to draw your arm back, click to punch, and send a wobbly oversized head flying down a long field. Release at just the right angle, before the foul line, for the biggest distance. A shared leaderboard ranks everyone's best launch, and you can swap either character's head for your own photo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +64,7 @@ button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2c
 </head>
 <body>
 <header>
-  <h1>Bonce <span>Launch</span></h1>
+  <h1>Bonce <span>Bounce</span></h1>
   <p>Click to run. Click to draw your arm back. Click to punch at the perfect angle, before the line.</p>
 </header>
 <main>
@@ -631,7 +631,7 @@ function drawHUD(){
     if(!played){
       g.fillStyle = 'rgba(27,22,18,.25)'; g.fillRect(0, 0, W, H);
       g.save(); g.translate(W*.42, H*.3); g.rotate(-.06 + Math.sin(t*1.6)*.015);
-      text('BONCE', 0, -46*u, 104*u, '#ffd23f'); text('LAUNCH', 22*u, 50*u, 104*u, '#ffffff');
+      text('BONCE', 0, -46*u, 104*u, '#ffd23f'); text('BOUNCE', 22*u, 50*u, 104*u, '#ffffff');
       g.restore();
       const pulse = 1 + Math.sin(t*5)*.04;
       g.save(); g.translate(W*.42, H*.62); g.scale(pulse, pulse); pill('CLICK TO PLAY', 0, 0, 24*u, '#e2402c', '#fff'); g.restore();
