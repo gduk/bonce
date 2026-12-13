@@ -740,7 +740,7 @@ requestAnimationFrame(frame);
 }
 // ---------- leaderboard (Supabase, optional) ----------
 // Fill these two in to switch the shared board on. The key is Supabase's public "anon" key: it is meant to be in the page.
-const SUPABASE_URL = '', SUPABASE_KEY = '';
+const SUPABASE_URL = 'https://verspoxsmlrosnzlnysl.supabase.co', SUPABASE_KEY = 'sb_publishable_t9ky52-Fd-qnBu2M0o0E0Q_PbzH3iZH';
 const nameEl = document.getElementById('name'), boardEl = document.getElementById('board'), noteEl = document.getElementById('boardnote'), myEl = document.getElementById('mybest');
 nameEl.value = store.get('bonce.name') || '';
 let me = store.get('bonce.player');
@@ -763,7 +763,7 @@ const sbHeaders = () => ({ apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPA
 async function loadBoard(){
   if(!online) return;
   try {
-    const r = await fetch(SUPABASE_URL + '/rest/v1/scores?select=id,name,best&order=best.desc&limit=50', { headers: sbHeaders() });
+    const r = await fetch(SUPABASE_URL + '/rest/v1/bonce_scores?select=id,name,best&order=best.desc&limit=50', { headers: sbHeaders() });
     if(!r.ok) throw new Error(r.status);
     const data = await r.json();
     rows = (Array.isArray(data) ? data : []).map(v => ({ id: String(v.id), name: cleanName(v.name) || 'Anon', best: Math.max(0, Math.min(2000, Number(v.best) || 0)) })).filter(r => r.best > 0);
@@ -775,7 +775,7 @@ async function postBest(){
   if(!online || !(myBest > 0)) return;
   if(!name){ noteEl.textContent = 'Add your name above to get on the board.'; return; }
   try {
-    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/submit_score', { method: 'POST', headers: sbHeaders(), body: JSON.stringify({ p_id: me, p_name: name, p_best: Math.round(myBest*100)/100 }) });
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/bonce_submit_score', { method: 'POST', headers: sbHeaders(), body: JSON.stringify({ p_id: me, p_name: name, p_best: Math.round(myBest*100)/100 }) });
     if(!r.ok) throw new Error(r.status);
     posted = myBest; store.set('bonce.posted', String(posted)); noteEl.textContent = 'Posted. Your best launch is on the board.'; loadBoard();
   } catch(e){ noteEl.textContent = 'Could not post right now. It will try again on your next best.'; }
