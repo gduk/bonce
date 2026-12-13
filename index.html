@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bonce Bounce">
+<meta name="theme-color" content="#e2402c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Bonce Bounce</title>
 <meta name="claude:search" content="A mouse-only cartoon arcade game: click to run, click to draw your arm back, click to punch, and send a wobbly oversized head flying down a long field. Release at just the right angle, before the foul line, for the biggest distance. A shared leaderboard ranks everyone's best launch, and you can swap either character's head for your own photo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +35,12 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 40px;display:grid;grid-templa
 @supports(height:100dvh){.stage.fs canvas{width:min(100vw,calc(100dvh*16/9))}}
 @media(orientation:portrait){.stage.fs .rotate{display:grid;place-items:center;position:absolute;inset:0;background:rgba(27,22,18,.88);color:#fff;font:400 22px/1.2 "Bowlby One",Impact,sans-serif;text-align:center;padding:24px}}
 body.fsopen{overflow:hidden}
+.homehint{display:none;max-width:1240px;margin:0 auto 12px;padding:0 16px}
+.homehint div{background:#fff8e8;border:3px solid #1b1612;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.homehint button{min-height:36px;padding:4px 10px;font-size:13px;box-shadow:none}
+body.ios .homehint{display:block}
+body.app .homehint{display:none}
+body.app .stage.fs{background:#1b1612}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
 .under{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px;background:var(--card);border:4px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:6px 7px 0 var(--ink)}
 .under .note{flex:1 1 220px;margin:0}
@@ -67,6 +81,7 @@ button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2c
   <h1>Bonce <span>Bounce</span></h1>
   <p>Click to run. Click to draw your arm back. Click to punch at the perfect angle, before the line.</p>
 </header>
+<div class="homehint" id="homehint"><div><span>On iPhone, tap Share then <b>Add to Home Screen</b> to play full screen.</span><button type="button" id="hidehint">OK</button></div></div>
 <main>
   <section>
     <div class="stage" id="stage"><canvas id="game" aria-label="Game: click to run, click again to draw your arm back, click a third time to punch"></canvas><button id="fsbtn" class="fsbtn" type="button" aria-label="Play full screen">Full screen</button><div class="rotate">Turn your phone sideways to play</div></div>
@@ -737,6 +752,19 @@ requestAnimationFrame(frame);
   });
   document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && isOn()) setOn(false); });
   window.addEventListener('keydown', e => { if(e.key === 'Escape' && isOn()) setOn(false); });
+}
+// ---------- home screen app (iPhone full screen) ----------
+{
+  const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  const iphone = /iPhone|iPod/.test(navigator.userAgent);
+  if(standalone){
+    document.body.classList.add('app');
+    // opened from the Home Screen on a phone: go straight into edge-to-edge play
+    if(Math.min(screen.width, screen.height) < 600) document.getElementById('fsbtn').click();
+  } else if(iphone && store.get('bonce.hidehint') !== '1'){
+    document.body.classList.add('ios');
+  }
+  document.getElementById('hidehint').addEventListener('click', () => { document.body.classList.remove('ios'); store.set('bonce.hidehint', '1'); });
 }
 // ---------- leaderboard (Supabase, optional) ----------
 // Fill these two in to switch the shared board on. The key is Supabase's public "anon" key: it is meant to be in the page.
