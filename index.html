@@ -75,6 +75,21 @@ button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2c
 .hidden{display:none!important}
 @media(prefers-reduced-motion:reduce){h1{transform:none}}
 </style>
+<script>
+(function(){
+  var shown = false;
+  function show(msg){
+    if(shown) return; shown = true;
+    var d = document.createElement('div');
+    d.setAttribute('style', 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#e2402c;color:#fff;font:600 15px/1.35 -apple-system,sans-serif;padding:12px 14px;text-align:left');
+    d.textContent = 'Bonce Bounce hit a problem on this browser. Please screenshot this: ' + msg + ' | ' + navigator.userAgent;
+    (document.body || document.documentElement).appendChild(d);
+  }
+  window.addEventListener('error', function(e){
+    if(e && e.message) show(e.message + (e.lineno ? ' (line ' + e.lineno + ')' : ''));
+  });
+})();
+</script>
 </head>
 <body>
 <header>
@@ -111,8 +126,10 @@ button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2c
 // ---------- setup ----------
 const cv = document.getElementById('game'), g = cv.getContext('2d');
 let W = 960, H = 540, dpr = 1;
-function resize(){ const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width || 960; H = r.height || 540; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
-const ro = new ResizeObserver(resize); ro.observe(cv); resize();
+const noAR = !(window.CSS && CSS.supports && CSS.supports('aspect-ratio', '16/9'));
+function resize(){ if(noAR) cv.style.height = Math.round(cv.clientWidth*9/16) + 'px'; const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width || 960; H = r.height || 540; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+if(window.ResizeObserver){ const ro = new ResizeObserver(resize); ro.observe(cv); } else { window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 300)); }
+resize();
 
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
 
@@ -266,7 +283,8 @@ function click(){
     else { restartArm = 2.5; tone(440, .06, 'square', .05); }
   }
 }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); click(); });
+if(window.PointerEvent) cv.addEventListener('pointerdown', e => { e.preventDefault(); click(); });
+else { cv.addEventListener('touchstart', e => { e.preventDefault(); click(); }, { passive: false }); cv.addEventListener('mousedown', e => { e.preventDefault(); click(); }); }
 window.addEventListener('keydown', e => { if(e.code === 'Space' && document.activeElement === document.body){ e.preventDefault(); click(); } });
 
 function punch(){
@@ -540,7 +558,7 @@ function drawFace(x, y, r, rot, mood){
     g.fillStyle = '#e2402c'; g.beginPath(); g.ellipse(r*.12, .6*r, r*.1, r*.18, .4, 0, 7); g.fill();
   } else {
     const look = mood === 'scared' ? -.08 : -.04;
-    for(const ex of [-.35,.35]){ circ(ex*r, -.18*r, r*.24, '#fff', Math.max(2, r*.05)); circ((ex+look)*r, -.16*r, r*(mood==='scared'?.07:.1), '#1b1612'); }
+    for(const ex of [-.35,.35]){ circ(ex*r, -.18*r, r*.24, '#fff', Math.max(2, r*.05)); circ((ex+look)*r, -.16*r, r*(mood==='scared' ? .07 : .1), '#1b1612'); }
     if(mood === 'scared'){ circ(0, .45*r, r*.18, '#7a1d16', Math.max(2, r*.05)); line(-.5*r,-.52*r,-.2*r,-.45*r,r*.06,'#1b1612'); line(.5*r,-.52*r,.2*r,-.45*r,r*.06,'#1b1612'); }
     else { g.strokeStyle = '#1b1612'; g.lineWidth = r*.07; g.beginPath(); g.arc(0, .25*r, r*.3, .2, Math.PI-.2); g.stroke(); }
   }
@@ -737,7 +755,7 @@ requestAnimationFrame(frame);
 {
   const st = document.getElementById('stage'), fb = document.getElementById('fsbtn');
   const isOn = () => st.classList.contains('fs');
-  const setOn = on => { st.classList.toggle('fs', on); document.body.classList.toggle('fsopen', on); fb.textContent = on ? 'Exit full screen' : 'Full screen'; };
+  const setOn = on => { st.classList.toggle('fs', on); document.body.classList.toggle('fsopen', on); fb.textContent = on ? 'Exit full screen' : 'Full screen'; window.dispatchEvent(new Event('resize')); };
   fb.addEventListener('pointerdown', e => e.stopPropagation());
   fb.addEventListener('click', async e => {
     e.stopPropagation(); fb.blur();
