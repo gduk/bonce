@@ -122,7 +122,7 @@ button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2c
   </aside>
 </main>
 <script>
-{
+(function(){
 // ---------- setup ----------
 const cv = document.getElementById('game'), g = cv.getContext('2d');
 let W = 960, H = 540, dpr = 1;
@@ -829,7 +829,7 @@ async function postBest(){
 nameEl.addEventListener('change', () => { const n = cleanName(nameEl.value); nameEl.value = n; store.set('bonce.name', n); postBest(); });
 if(online){ loadBoard(); setInterval(loadBoard, 30000); if(myBest > posted) setTimeout(postBest, 1500); }
 else { renderBoard(); noteEl.textContent = 'Your best is kept on this device.'; }
-}
+})();
 </script>
 </body>
 
